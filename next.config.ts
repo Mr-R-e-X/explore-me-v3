@@ -38,6 +38,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  serverExternalPackages: ['mongodb', '@swc/helpers'],
   experimental: {
     agentUpgrade: "security",
     // Photo (2 MB) and resume (5 MB) uploads go through a Server Action.
