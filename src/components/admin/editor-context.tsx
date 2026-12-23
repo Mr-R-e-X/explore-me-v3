@@ -33,6 +33,8 @@ export const pathKey = (path: Path) => path.join(".");
 type EditorContextValue = {
   content: SiteContent;
   set: (path: Path, value: unknown) => void;
+  /** Functional update against the latest content (safe from async callbacks). */
+  update: (path: Path, fn: (prev: unknown) => unknown) => void;
   errors: Record<string, string>;
 };
 

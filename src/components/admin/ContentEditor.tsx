@@ -8,7 +8,6 @@ import {
   useRef,
   useState,
   useTransition,
-  type DragEvent,
 } from "react";
 import {
   deleteRevision,
@@ -23,8 +22,10 @@ import {
 import type { AdminState } from "@/lib/content/admin";
 import { siteContentSchema, type SiteContent } from "@/lib/content/schema";
 import { ConfirmProvider, useConfirm } from "./AlertDialog";
-import { EditorContext, pathKey, setAt, useField, type Path } from "./editor-context";
+import { EditorContext, getAt, pathKey, setAt, useField, type Path } from "./editor-context";
 import { TextField } from "./fields";
+import { btn } from "./styles";
+import { useFileDrop } from "./useFileDrop";
 import {
   AboutPanel,
   ExperiencePanel,
@@ -87,10 +88,14 @@ function ContentEditorApp({ initial }: { initial: AdminState }) {
     setContent((c) => setAt(c, path, value));
     setDirty(true);
   }, []);
+  const update = useCallback((path: Path, fn: (prev: unknown) => unknown) => {
+    setContent((c) => setAt(c, path, fn(getAt(c, path))));
+    setDirty(true);
+  }, []);
 
   // Once a save has failed validation, errors update live as fields are fixed.
   const errors = useMemo(() => (showErrors ? toErrors(content) : {}), [showErrors, content]);
-  const ctx = useMemo(() => ({ content, set, errors }), [content, set, errors]);
+  const ctx = useMemo(() => ({ content, set, update, errors }), [content, set, update, errors]);
 
   function run(
     action: () => Promise<Result<AdminState>>,
@@ -256,14 +261,6 @@ function ContentEditorApp({ initial }: { initial: AdminState }) {
   );
 }
 
-const btn = {
-  primary:
-    "inline-flex min-h-10 items-center gap-2 rounded-full bg-accent px-5 text-sm font-medium text-on-accent hover:opacity-90 disabled:opacity-60",
-  secondary:
-    "inline-flex min-h-10 items-center gap-2 rounded-full border border-line-strong px-4 text-sm font-medium hover:border-accent hover:text-accent-ink disabled:opacity-60",
-  ghost: "inline-flex min-h-10 items-center rounded-full px-3 text-sm text-muted hover:text-ink disabled:opacity-60",
-  icon: "inline-flex size-10 items-center justify-center rounded-full border border-line text-muted hover:text-ink",
-};
 
 function HistoryPanel({
   state,
@@ -373,8 +370,6 @@ function MediaField({ kind }: { kind: "photo" | "resume" }) {
   const filename = useField<string>(["profile", "resume", "filename"]);
   const [error, setError] = useState<string | null>(null);
   const [busy, startTransition] = useTransition();
-  const [dragging, setDragging] = useState(false);
-  const dragDepth = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const rules = MEDIA_ACCEPT[kind];
   const current = url.value ?? (kind === "photo" ? "/souvik.webp" : "/resume/Souvik_Hazra_SDE.pdf");
@@ -397,41 +392,11 @@ function MediaField({ kind }: { kind: "photo" | "resume" }) {
     });
   }
 
-  function onDragEnter(e: DragEvent) {
-    e.preventDefault();
-    e.stopPropagation();
-    dragDepth.current += 1;
-    if (e.dataTransfer.types.includes("Files")) setDragging(true);
-  }
-  function onDragLeave(e: DragEvent) {
-    e.preventDefault();
-    e.stopPropagation();
-    dragDepth.current -= 1;
-    if (dragDepth.current <= 0) {
-      dragDepth.current = 0;
-      setDragging(false);
-    }
-  }
-  function onDragOver(e: DragEvent) {
-    e.preventDefault();
-    e.stopPropagation();
-    e.dataTransfer.dropEffect = "copy";
-  }
-  function onDrop(e: DragEvent) {
-    e.preventDefault();
-    e.stopPropagation();
-    dragDepth.current = 0;
-    setDragging(false);
-    if (busy) return;
-    onFile(e.dataTransfer.files?.[0]);
-  }
+  const { dragging, handlers } = useFileDrop((files) => onFile(files[0]), busy);
 
   return (
     <div
-      onDragEnter={onDragEnter}
-      onDragLeave={onDragLeave}
-      onDragOver={onDragOver}
-      onDrop={onDrop}
+      {...handlers}
       aria-busy={busy}
       className={`flex flex-wrap items-center gap-5 rounded-lg border border-dashed p-4 transition-colors ${
         dragging

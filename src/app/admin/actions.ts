@@ -113,7 +113,14 @@ export async function deleteRevision(id: string): Promise<Result<AdminState>> {
 const MEDIA_RULES = {
   photo: { types: ["image/webp", "image/png", "image/jpeg", "image/avif"], maxBytes: 2 * 1024 * 1024 },
   resume: { types: ["application/pdf"], maxBytes: 5 * 1024 * 1024 },
+  project: { types: ["image/webp", "image/png", "image/jpeg", "image/avif"], maxBytes: 4 * 1024 * 1024 },
 } as const;
+
+type MediaKind = keyof typeof MEDIA_RULES;
+
+function isMediaKind(value: unknown): value is MediaKind {
+  return typeof value === "string" && Object.hasOwn(MEDIA_RULES, value);
+}
 
 export async function uploadMedia(formData: FormData): Promise<Result<{ url: string; filename: string }>> {
   await requireSession();
@@ -121,7 +128,11 @@ export async function uploadMedia(formData: FormData): Promise<Result<{ url: str
 
   const kind = formData.get("kind");
   const file = formData.get("file");
-  if ((kind !== "photo" && kind !== "resume") || !(file instanceof File)) return fail("Invalid upload.");
+  if (!isMediaKind(kind) || !(file instanceof File)) return fail("Invalid upload.");
+  const projectId = formData.get("projectId");
+  if (kind === "project" && (typeof projectId !== "string" || !/^[\w-]{1,60}$/.test(projectId))) {
+    return fail("Invalid project.");
+  }
 
   const rules = MEDIA_RULES[kind];
   if (!(rules.types as readonly string[]).includes(file.type)) {
@@ -134,6 +145,7 @@ export async function uploadMedia(formData: FormData): Promise<Result<{ url: str
     const uploaded = await uploadToCloudinary({
       kind,
       buffer: Buffer.from(await file.arrayBuffer()),
+      projectId: kind === "project" ? (projectId as string) : undefined,
     });
     return { ok: true, data: { url: uploaded.url, filename } };
   } catch (err) {

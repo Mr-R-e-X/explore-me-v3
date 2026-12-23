@@ -3,7 +3,8 @@
 import type { ReactNode } from "react";
 import type { Job, Project, SkillGroup, WorkProject } from "@/lib/content/schema";
 import { newId } from "./editor-context";
-import { ColorField, ObjectList, SelectField, StringList, TextArea, TextField, ToggleField } from "./fields";
+import { ProjectImagesField } from "./ProjectImages";
+import { ColorField, ObjectList, StringList, TextArea, TextField, ToggleField } from "./fields";
 
 export function Panel({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
@@ -104,15 +105,9 @@ export function ExperiencePanel() {
   );
 }
 
-const figureOptions = [
-  { value: "agents", label: "Agent network (ChatForge)" },
-  { value: "pc", label: "PC build blueprint" },
-  { value: "none", label: "No figure" },
-] as const;
-
 export function ProjectsPanel() {
   return (
-    <Panel title="Projects" description="Featured cards under “Things I’ve built”.">
+    <Panel title="Projects" description="Cards in the Projects section, shown first. Production work follows in the same row.">
       <ObjectList<Project>
         path={["projects"]}
         label="Project"
@@ -126,7 +121,7 @@ export function ProjectsPanel() {
           summary: "",
           points: [],
           stack: [],
-          figure: "none",
+          images: [],
           links: [],
         })}
       >
@@ -136,8 +131,8 @@ export function ProjectsPanel() {
               <TextField path={["projects", i, "title"]} label="Title" />
               <TextField path={["projects", i, "kicker"]} label="Kicker" />
               <TextField path={["projects", i, "badge"]} label="Badge (optional)" />
-              <SelectField path={["projects", i, "figure"]} label="Figure" options={figureOptions} />
             </Grid>
+            <ProjectImagesField base="projects" index={i} />
             <TextArea path={["projects", i, "summary"]} label="Summary" rows={3} />
             <StringList path={["projects", i, "points"]} label="Point" multiline addLabel="Add point" />
             <StringList path={["projects", i, "stack"]} label="Tech" addLabel="Add tech" />
@@ -164,14 +159,13 @@ export function ProjectsPanel() {
 
 export function WorkPanel() {
   return (
-    <Panel title="Production work" description="Smaller cards below the featured projects — add, edit, reorder or remove them here.">
-      <TextField path={["sections", "workProjects"]} label="Group heading" />
+    <Panel title="Production work" description="Cards shown after the projects above, in the same Projects row — add, edit, reorder or remove them here.">
       <ObjectList<WorkProject>
         path={["workProjects"]}
         label="Work project"
         addLabel="Add work project"
         itemTitle={(w) => w.title}
-        create={() => ({ id: newId("work"), title: "", kicker: "", summary: "", stack: [], href: "" })}
+        create={() => ({ id: newId("work"), title: "", kicker: "", summary: "", stack: [], href: "", images: [] })}
       >
         {(i) => (
           <>
@@ -180,6 +174,7 @@ export function WorkPanel() {
               <TextField path={["workProjects", i, "kicker"]} label="Kicker" />
               <TextField path={["workProjects", i, "href"]} label="Live URL (optional)" />
             </Grid>
+            <ProjectImagesField base="workProjects" index={i} />
             <TextArea path={["workProjects", i, "summary"]} label="Summary" rows={3} />
             <StringList path={["workProjects", i, "stack"]} label="Tech" addLabel="Add tech" />
           </>

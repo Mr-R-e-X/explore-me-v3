@@ -5,8 +5,6 @@ const required = (max = 400) => text(max).min(1, "Required");
 const url = z.union([z.literal(""), z.url("Must be a full URL (https://…)")]);
 const list = (max = 60) => z.array(required(600)).max(max);
 
-export const figureKeys = ["agents", "pc", "none"] as const;
-
 export const linkSchema = z.object({
   id: required(60),
   label: required(60),
@@ -24,6 +22,15 @@ export const jobSchema = z.object({
   stack: list(20),
 });
 
+export const projectImageSchema = z.object({
+  id: required(60),
+  url: z.url("Must be a full URL (https://…)"),
+  alt: required(160),
+  caption: text(120),
+  /** Short label shown as a chip, e.g. "admin". */
+  tag: text(24).default(""),
+});
+
 export const projectSchema = z.object({
   id: required(60),
   title: required(80),
@@ -32,7 +39,7 @@ export const projectSchema = z.object({
   summary: required(600),
   points: list(10),
   stack: list(20),
-  figure: z.enum(figureKeys),
+  images: z.array(projectImageSchema).max(8).default([]),
   links: z.array(linkSchema).max(4),
 });
 
@@ -43,6 +50,7 @@ export const workProjectSchema = z.object({
   summary: required(600),
   stack: list(12),
   href: url,
+  images: z.array(projectImageSchema).max(8).default([]),
 });
 
 export const skillGroupSchema = z.object({
@@ -142,4 +150,4 @@ export type Job = z.infer<typeof jobSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export type WorkProject = z.infer<typeof workProjectSchema>;
 export type SkillGroup = z.infer<typeof skillGroupSchema>;
-export type FigureKey = (typeof figureKeys)[number];
+export type ProjectImage = z.infer<typeof projectImageSchema>;

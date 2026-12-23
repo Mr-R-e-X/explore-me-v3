@@ -41,10 +41,13 @@ export function cloudinaryImageLoader({
   src,
   width,
   quality,
+  crop = "fill",
 }: {
   src: string;
   width: number;
   quality?: number;
+  /** "fill" crops to the subject (photos); "limit" only scales down, never crops (screenshots). */
+  crop?: "fill" | "limit";
 }) {
   if (!isCloudinaryUrl(src)) return src;
   const marker = "/image/upload/";
@@ -61,7 +64,8 @@ export function cloudinaryImageLoader({
       : rest;
 
   const q = quality ?? 75;
-  const cdnUrl = new URL(`${prefix}f_auto,q_${q},c_fill,g_auto,w_${width}/${path}`);
+  const cropPart = crop === "fill" ? "c_fill,g_auto" : "c_limit";
+  const cdnUrl = new URL(`${prefix}f_auto,q_${q},${cropPart},w_${width}/${path}`);
   return `${CLOUDINARY_PROXY_PREFIX}${cdnUrl.pathname}`;
 }
 

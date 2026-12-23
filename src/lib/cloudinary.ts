@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { v2 as cloudinary } from "cloudinary";
 
 export function isCloudinaryConfigured() {
@@ -27,18 +28,32 @@ export type CloudinaryUpload = {
   publicId: string;
 };
 
-/** Uploads a photo (image) or resume (raw PDF) into the configured Cloudinary folder. */
+export type UploadKind = "photo" | "resume" | "project";
+
+/**
+ * Uploads into the configured Cloudinary folder:
+ * - photo: the profile photo (stable id, replaced on re-upload)
+ * - resume: raw PDF (stable id, replaced on re-upload)
+ * - project: a project screenshot (unique id under projects/<projectId>/)
+ */
 export async function uploadToCloudinary(opts: {
-  kind: "photo" | "resume";
+  kind: UploadKind;
   buffer: Buffer;
+  projectId?: string;
 }): Promise<CloudinaryUpload> {
   ensureConfigured();
 
   const folder = process.env.CLOUDINARY_FOLDER_NAME!;
-  const resourceType = opts.kind === "photo" ? "image" : "raw";
-  // Stable ids so re-uploads replace the previous asset instead of accumulating.
+  const isImage = opts.kind !== "resume";
+  const resourceType = isImage ? "image" : "raw";
+  // Stable ids for photo/resume so re-uploads replace the previous asset instead of accumulating.
   // Include .pdf on raw public_ids so Cloudinary serves the correct content type.
-  const publicId = opts.kind === "photo" ? "profile-photo" : "resume.pdf";
+  const publicId =
+    opts.kind === "photo"
+      ? "profile-photo"
+      : opts.kind === "resume"
+        ? "resume.pdf"
+        : `projects/${opts.projectId ?? "misc"}/${randomUUID().slice(0, 12)}`;
 
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
@@ -46,9 +61,9 @@ export async function uploadToCloudinary(opts: {
         folder,
         public_id: publicId,
         resource_type: resourceType,
-        overwrite: true,
-        invalidate: true,
-        ...(opts.kind === "photo" ? { format: "webp", quality: "auto:good" } : {}),
+        overwrite: opts.kind !== "project",
+        invalidate: opts.kind !== "project",
+        ...(isImage ? { format: "webp", quality: "auto:good" } : {}),
       },
       (err, result) => {
         if (err || !result?.secure_url) {

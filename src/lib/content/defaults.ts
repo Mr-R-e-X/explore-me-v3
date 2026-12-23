@@ -53,7 +53,7 @@ export const defaultContent: SiteContent = {
   sections: {
     about: "About",
     experience: "Where I’ve worked",
-    projects: "Things I’ve built",
+    projects: "Projects I’ve worked on",
     workProjects: "Selected production projects",
     skills: "Toolbox",
   },
@@ -141,8 +141,25 @@ export const defaultContent: SiteContent = {
         "Embeddable widget via a tiny loader script and an isolated iframe.",
       ],
       stack: ["Next.js", "Vercel AI SDK", "PostgreSQL", "pgvector", "RAG"],
-      figure: "agents",
+      images: [],
       links: [{ id: "chatforge-live", label: "Try ChatForge", href: "https://chatforge.prodioslabs.in/" }],
+    },
+    {
+      id: "codelift",
+      title: "Code Lift",
+      kicker: "AI codebase security analysis · Prodios Labs",
+      badge: "",
+      summary:
+        "A workspace platform that maps a codebase and audits it for security. Import a GitHub repository or upload a zip, and it charts the architecture, auth, data flows and database, runs static scans, then has an AI agent review the code like an attacker.",
+      points: [
+        "Analysis pipeline on durable workflows: a sandboxed checkout, Trivy and a custom Bun prescanner in parallel, then a deep-scan AI agent whose findings are kept even when a run is stopped early.",
+        "Codebase map with architecture, auth and access, sequence-style data flows and database views, plus findings trends and exportable PDF security reports.",
+        "Multi-tenant workspaces on Better Auth (email, magic link, Google) with member invites, and a GitHub App that re-syncs imported repositories on every push.",
+        "Typed end to end: Hono on Bun with Drizzle and PostgreSQL, and a React 19 + TanStack client calling it through Hono's typed RPC client.",
+      ],
+      stack: ["Bun", "Hono", "React 19", "TanStack", "PostgreSQL", "Drizzle", "Redis", "Better Auth"],
+      images: [],
+      links: [{ id: "codelift-live", label: "Visit Code Lift", href: "https://codelift.prodioslabs.in/" }],
     },
     {
       id: "futuristic-pc",
@@ -158,7 +175,7 @@ export const defaultContent: SiteContent = {
         "Admin panel for products, orders and store operations. Runs on Docker with Grafana/Loki monitoring and GitHub Actions CI/CD.",
       ],
       stack: ["Next.js", "Node.js", "MongoDB", "Docker", "Grafana", "GitHub Actions"],
-      figure: "pc",
+      images: [],
       links: [{ id: "futuristic-store", label: "Visit store", href: "https://futuristicpc.in" }],
     },
   ],
@@ -171,6 +188,7 @@ export const defaultContent: SiteContent = {
         "The state's Uniform Civil Code portal for marriage, live-in and will registrations. I own citizen, officer and Super Admin workflows: Offline Forms with AES-GCM encryption, DigiLocker verification, and the clarification flow.",
       stack: ["TypeScript", "NestJS", "DigiLocker", "AES-GCM"],
       href: "https://ucc.uk.gov.in",
+      images: [],
     },
     {
       id: "tealfeed",
@@ -180,6 +198,7 @@ export const defaultContent: SiteContent = {
         "A business management platform. I shipped booking cutoffs for personal and group events, automatic notifications for recurring-event extensions, and admin-side marking of offline payments.",
       stack: ["TypeScript", "Node.js"],
       href: "https://tealfeed.com",
+      images: [],
     },
     {
       id: "mosje",
@@ -189,6 +208,7 @@ export const defaultContent: SiteContent = {
         "An internal data analytics tool I built from scratch, covering API design, data aggregation, visualizations, and the Super Admin workflow.",
       stack: ["TypeScript", "Aggregations", "Dashboards"],
       href: "",
+      images: [],
     },
   ],
   skills: [
