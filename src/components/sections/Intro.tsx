@@ -13,25 +13,29 @@ type Props = {
 
 export function Intro({ profile, years, current }: Props) {
   return (
-    <div className="flex flex-col pt-14 no-scrollbar lg:sticky lg:top-0 lg:h-dvh lg:justify-between lg:overflow-y-auto lg:py-12">
+    <div className="flex flex-col pt-14 no-scrollbar lg:sticky lg:top-0 lg:h-dvh lg:justify-between lg:overflow-y-auto lg:py-12 lg:short:py-8">
       <div>
-        <p className="label flex items-center gap-2">
-          <span aria-hidden="true" className="inline-block size-1.5 rounded-full bg-accent" />
-          Software Engineer
-          <span aria-hidden="true">·</span>
-          <MapPin className="size-3" aria-hidden="true" />
-          {profile.location}
+        <p className="label flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="inline-flex items-center gap-2 whitespace-nowrap">
+            <span aria-hidden="true" className="inline-block size-1.5 rounded-full bg-accent" />
+            Software Engineer
+            <span aria-hidden="true">·</span>
+          </span>
+          <span className="inline-flex items-center gap-2">
+            <MapPin className="size-3 shrink-0" aria-hidden="true" />
+            {profile.location}
+          </span>
         </p>
-        <h1 className="mt-5 text-5xl font-semibold tracking-tight sm:text-6xl">
+        <h1 className="mt-5 lg:short:mt-3 text-5xl font-semibold tracking-tight sm:text-6xl lg:text-5xl xl:text-6xl">
           {profile.name}
         </h1>
-        <p className="mt-4 text-xl font-medium tracking-tight sm:text-2xl">
+        <p className="mt-4 lg:short:mt-3 text-xl font-medium tracking-tight sm:text-2xl">
           {profile.role}.{" "}
           <span className="text-accent-ink">{profile.headline}</span>
         </p>
-        <p className="mt-4 max-w-md leading-relaxed text-muted">{profile.pitch}</p>
+        <p className="mt-4 max-w-md leading-relaxed text-muted lg:short:mt-3 lg:short:text-sm">{profile.pitch}</p>
 
-        <div className="bp-frame mt-6 flex max-w-md items-center gap-5 px-5 py-4">
+        <div className="bp-frame mt-6 flex max-w-md items-center gap-5 px-5 py-4 lg:short:mt-4 lg:short:py-3">
           <p className="flex shrink-0 flex-col">
             <span className="font-mono text-3xl font-medium tracking-tight">{years}+</span>
             <span className="text-xs text-muted">years of experience</span>
@@ -57,7 +61,7 @@ export function Intro({ profile, years, current }: Props) {
           )}
         </div>
 
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-6 flex flex-wrap gap-3 lg:short:mt-4">
           <a
             href="#experience"
             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-medium text-on-accent transition-opacity hover:opacity-90"
@@ -77,7 +81,7 @@ export function Intro({ profile, years, current }: Props) {
         <ScrollSpyNav />
       </div>
 
-      <div className="mt-8 hidden items-center gap-3 lg:flex">
+      <div className="mt-8 hidden items-center gap-3 lg:flex lg:short:mt-5">
         <Socials profile={profile} />
         <span aria-hidden="true" className="h-5 w-px bg-line" />
         <ThemeToggle />

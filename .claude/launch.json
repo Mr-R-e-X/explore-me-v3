@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "portfolio-prod", "runtimeExecutable": "pnpm", "runtimeArgs": ["start", "-p", "3100"], "port": 3100 }
+    { "name": "portfolio-prod", "runtimeExecutable": "pnpm", "runtimeArgs": ["start", "-p", "3100"], "port": 3100 },
+    { "name": "portfolio-dev", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev", "-p", "3002"], "port": 3002 }
   ]
 }

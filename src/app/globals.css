@@ -1,6 +1,12 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* Short viewports (landscape tablets, small laptops): the sticky intro column tightens up. */
+@custom-variant short {
+  @media (max-height: 860px) {
+    @slot;
+  }
+}
 
 /* ---------- Design tokens ---------- */
 :root {

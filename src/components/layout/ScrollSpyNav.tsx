@@ -35,7 +35,7 @@ export function ScrollSpyNav() {
   }, []);
 
   return (
-    <nav aria-label="Sections" className="mt-8 hidden lg:block">
+    <nav aria-label="Sections" className="mt-8 hidden lg:block lg:short:mt-5">
       <ol>
         {navItems.map((item, i) => {
           const isActive = active === item.id;
@@ -44,7 +44,7 @@ export function ScrollSpyNav() {
               <a
                 href={`#${item.id}`}
                 aria-current={isActive ? "location" : undefined}
-                className="group flex min-h-8 items-center gap-4"
+                className="group flex min-h-8 items-center gap-4 lg:short:min-h-7"
               >
                 <span className="font-mono text-xs text-muted">0{i + 1}</span>
                 <span
