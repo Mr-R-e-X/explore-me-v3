@@ -293,24 +293,49 @@ function SwipeRow({ label, heading, items }: RowProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const nudgeRef = useRef<AnimationPlaybackControls | null>(null);
   const reduceMotion = useReducedMotion();
-  const inView = useInView(listRef, { once: true, amount: 0.35 });
+  // "In focus": the top of the cards has reached the upper half of the screen, so they are what
+  // the visitor is looking at (not the section above).
+  const inFocus = useInView(listRef, { margin: "0px 0px -50% 0px" });
+  const nudgedRef = useRef(false);
   const [index, setIndex] = useState(0);
   const [swiped, setSwiped] = useState(false);
 
-  // First time the row comes into view: slide the cards left and back, so the row reads as
-  // swipeable before anyone tries it.
+  // Once, when the cards are in focus and the page has stopped scrolling: slide the cards left
+  // and back, so the row reads as swipeable before anyone tries it. Scrolling straight past
+  // does not use it up; it plays when the visitor comes back.
+  useEffect(() => {
+    if (!multiple || !inFocus || reduceMotion || nudgedRef.current) return;
+    let timer = 0;
+    const play = () => {
+      const list = listRef.current;
+      if (!list || nudgedRef.current) return;
+      nudgedRef.current = true;
+      if (list.scrollLeft > 0) return; // already swiped
+      nudgeRef.current = animate(
+        Array.from(list.children) as HTMLElement[],
+        { x: [0, -64, 0, -24, 0] },
+        { duration: 1.6, ease: "easeInOut", times: [0, 0.35, 0.65, 0.82, 1] },
+      );
+    };
+    const waitForStill = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(play, 350);
+    };
+    waitForStill();
+    window.addEventListener("scroll", waitForStill, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", waitForStill);
+    };
+  }, [multiple, inFocus, reduceMotion]);
+
+  // Leave no half-finished nudge behind on unmount.
   useEffect(() => {
     const list = listRef.current;
-    if (!multiple || !inView || reduceMotion || !list || list.scrollLeft > 0) return;
-    const cards = Array.from(list.children) as HTMLElement[];
-    const controls = animate(
-      cards,
-      { x: [0, -64, 0, -24, 0] },
-      { duration: 1.6, delay: 0.5, ease: "easeInOut", times: [0, 0.35, 0.65, 0.82, 1] },
-    );
-    nudgeRef.current = controls;
-    return () => stopNudge(controls, cards);
-  }, [multiple, inView, reduceMotion]);
+    return () => {
+      if (nudgeRef.current && list) stopNudge(nudgeRef.current, Array.from(list.children) as HTMLElement[]);
+    };
+  }, []);
 
   const cancelNudge = () => {
     const list = listRef.current;
