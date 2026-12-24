@@ -2,17 +2,20 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
 const cloudinaryCloud = process.env.CLOUDINARY_CLOUD_NAME;
+// ChatForge widget: its script, config fetch, chat iframe and bot logo all come from this origin.
+const chatforge = process.env.NEXT_PUBLIC_CHATFORGE_BOT_KEY ? " https://chatforge.prodioslabs.in" : "";
 
 // Inline scripts (theme bootstrap, JSON-LD, RSC payload) need 'unsafe-inline';
 // nonces would force per-request rendering and lose static output.
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://va.vercel-scripts.com`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://va.vercel-scripts.com${chatforge}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://res.cloudinary.com",
+  `img-src 'self' data: blob: https://res.cloudinary.com${chatforge}`,
   "font-src 'self'",
   "manifest-src 'self'",
-  "connect-src 'self' https://vitals.vercel-insights.com",
+  `connect-src 'self' https://vitals.vercel-insights.com${chatforge}`,
+  `frame-src ${chatforge ? chatforge.trim() : "'none'"}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

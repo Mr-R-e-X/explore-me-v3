@@ -61,6 +61,9 @@ export const viewport: Viewport = {
 };
 
 // Runs before first paint so the saved / system theme never flashes.
+// ChatForge chat widget (bottom-right launcher). Hidden when no bot key is configured.
+const chatforgeBotKey = process.env.NEXT_PUBLIC_CHATFORGE_BOT_KEY;
+
 const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -82,6 +85,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         {children}
+        {chatforgeBotKey && (
+          <Script
+            src="https://chatforge.prodioslabs.in/api/widget.js"
+            data-bot={chatforgeBotKey}
+            strategy="lazyOnload"
+          />
+        )}
         {/* The insights script only exists on Vercel deployments; elsewhere it 404s. */}
         {process.env.VERCEL && <Analytics />}
       </body>
