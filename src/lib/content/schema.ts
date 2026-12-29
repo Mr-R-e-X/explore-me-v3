@@ -31,6 +31,66 @@ export const projectImageSchema = z.object({
   tag: text(24).default(""),
 });
 
+/** Longer text. A blank line starts a new paragraph. */
+const prose = required(5000);
+const sectionBase = {
+  id: required(60),
+  /** Short name in the page's "On this page" list. */
+  label: required(40),
+  title: required(160),
+};
+const some = "Add at least one";
+
+/**
+ * One block of a project's page. Projects differ in which blocks they use and in what order;
+ * the kind decides how a block looks.
+ */
+export const storySectionSchema = z.discriminatedUnion("kind", [
+  z.object({ ...sectionBase, kind: z.literal("text"), body: prose }),
+  z.object({
+    ...sectionBase,
+    kind: z.literal("parts"),
+    intro: text(1200),
+    items: z.array(z.object({ id: required(60), title: required(160), body: prose })).min(1, some).max(12),
+  }),
+  z.object({
+    ...sectionBase,
+    kind: z.literal("decisions"),
+    items: z
+      .array(z.object({ id: required(60), title: required(160), body: prose, cost: text(1200) }))
+      .min(1, some)
+      .max(12),
+  }),
+  z.object({
+    ...sectionBase,
+    kind: z.literal("points"),
+    items: z.array(z.object({ id: required(60), title: required(160), body: prose })).min(1, some).max(12),
+  }),
+  z.object({
+    ...sectionBase,
+    kind: z.literal("stats"),
+    items: z.array(z.object({ id: required(60), value: required(24), label: required(120) })).min(1, some).max(8),
+    note: text(400),
+  }),
+  z.object({
+    ...sectionBase,
+    kind: z.literal("stack"),
+    lead: text(1200),
+    /** Empty: the page shows the project's own tech list, ungrouped. */
+    groups: z.array(z.object({ id: required(60), label: required(40), items: list(20) })).max(8),
+  }),
+]);
+
+export const storySchema = z.object({
+  /** Empty: the page uses the project's title. */
+  headline: text(160).default(""),
+  year: text(20).default(""),
+  /** What the screenshots show, noted on the card and the page. */
+  screenshots: z.enum(["dummy", "public", "none"]).default("dummy"),
+  facts: z.array(z.object({ id: required(60), label: required(40), value: required(120) })).max(8).default([]),
+  sections: z.array(storySectionSchema).max(16).default([]),
+});
+
 export const projectSchema = z.object({
   id: required(60),
   title: required(80),
@@ -41,6 +101,8 @@ export const projectSchema = z.object({
   stack: list(20),
   images: z.array(projectImageSchema).max(8).default([]),
   links: z.array(linkSchema).max(4),
+  /** The project's page. Missing until first saved from the admin; see `stories/`. */
+  story: storySchema.optional(),
 });
 
 export const workProjectSchema = z.object({
@@ -51,6 +113,7 @@ export const workProjectSchema = z.object({
   stack: list(12),
   href: url,
   images: z.array(projectImageSchema).max(8).default([]),
+  story: storySchema.optional(),
 });
 
 export const skillGroupSchema = z.object({
@@ -151,3 +214,5 @@ export type Project = z.infer<typeof projectSchema>;
 export type WorkProject = z.infer<typeof workProjectSchema>;
 export type SkillGroup = z.infer<typeof skillGroupSchema>;
 export type ProjectImage = z.infer<typeof projectImageSchema>;
+export type Story = z.infer<typeof storySchema>;
+export type StorySection = z.infer<typeof storySectionSchema>;
