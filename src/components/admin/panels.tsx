@@ -2,8 +2,10 @@
 
 import type { ReactNode } from "react";
 import type { Job, Project, SkillGroup, WorkProject } from "@/lib/content/schema";
-import { newId } from "./editor-context";
+import { emptyStory } from "@/lib/content/stories";
+import { newId, useEditor, useField, type Path } from "./editor-context";
 import { ProjectImagesField } from "./ProjectImages";
+import { ProjectTabs } from "./StoryEditor";
 import { ColorField, ObjectList, StringList, TextArea, TextField, ToggleField } from "./fields";
 
 export function Panel({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
@@ -68,6 +70,33 @@ export function AboutPanel() {
   );
 }
 
+/** Which project pages a job links to. They show in the order they are ticked. */
+function JobProjectsField({ path }: { path: Path }) {
+  const { content } = useEditor();
+  const { value = [], onChange, error } = useField<string[] | undefined>(path);
+  const all = [...content.projects, ...content.workProjects];
+
+  return (
+    <fieldset className="min-w-0">
+      <legend className="mb-1.5 text-xs font-medium tracking-wide text-muted">Projects in this job</legend>
+      <div className="grid gap-x-4 sm:grid-cols-2">
+        {all.map((p) => (
+          <label key={p.id} className="flex min-h-9 items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={value.includes(p.id)}
+              onChange={(e) => onChange(e.target.checked ? [...value, p.id] : value.filter((id) => id !== p.id))}
+              className="size-4 accent-accent"
+            />
+            <span className="truncate">{p.title || "Untitled project"}</span>
+          </label>
+        ))}
+      </div>
+      {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
+    </fieldset>
+  );
+}
+
 export function ExperiencePanel() {
   return (
     <Panel title="Experience" description="Drag to reorder. The first entry is shown as your current role.">
@@ -83,6 +112,8 @@ export function ExperiencePanel() {
           role: "",
           period: "",
           note: "",
+          summary: "",
+          projectIds: [],
           points: [],
           stack: [],
         })}
@@ -93,11 +124,18 @@ export function ExperiencePanel() {
               <TextField path={["experience", i, "company"]} label="Company" />
               <TextField path={["experience", i, "url"]} label="Company URL" />
               <TextField path={["experience", i, "role"]} label="Role" />
-              <TextField path={["experience", i, "period"]} label="Period" placeholder="May 2025 — Present" />
+              <TextField path={["experience", i, "period"]} label="Period" placeholder="May 2025 to Present" />
             </Grid>
             <TextField path={["experience", i, "note"]} label="Note (optional)" />
-            <StringList path={["experience", i, "points"]} label="Point" multiline addLabel="Add point" />
-            <StringList path={["experience", i, "stack"]} label="Tech" addLabel="Add tech" />
+            <TextArea
+              path={["experience", i, "summary"]}
+              label="Summary"
+              hint="One or two sentences. The project pages tell the rest."
+              rows={3}
+            />
+            <JobProjectsField path={["experience", i, "projectIds"]} />
+            <StringList path={["experience", i, "points"]} label="Point (shown only without a summary)" multiline addLabel="Add point" />
+            <StringList path={["experience", i, "stack"]} label="Tech (shown only without projects)" addLabel="Add tech" />
           </>
         )}
       </ObjectList>
@@ -123,10 +161,11 @@ export function ProjectsPanel() {
           stack: [],
           images: [],
           links: [],
+          story: emptyStory(),
         })}
       >
         {(i) => (
-          <>
+          <ProjectTabs path={["projects", i]}>
             <Grid>
               <TextField path={["projects", i, "title"]} label="Title" />
               <TextField path={["projects", i, "kicker"]} label="Kicker" />
@@ -150,7 +189,7 @@ export function ProjectsPanel() {
                 </Grid>
               )}
             </ObjectList>
-          </>
+          </ProjectTabs>
         )}
       </ObjectList>
     </Panel>
@@ -165,10 +204,10 @@ export function WorkPanel() {
         label="Work project"
         addLabel="Add work project"
         itemTitle={(w) => w.title}
-        create={() => ({ id: newId("work"), title: "", kicker: "", summary: "", stack: [], href: "", images: [] })}
+        create={() => ({ id: newId("work"), title: "", kicker: "", summary: "", stack: [], href: "", images: [], story: emptyStory() })}
       >
         {(i) => (
-          <>
+          <ProjectTabs path={["workProjects", i]}>
             <Grid>
               <TextField path={["workProjects", i, "title"]} label="Title" />
               <TextField path={["workProjects", i, "kicker"]} label="Kicker" />
@@ -177,7 +216,7 @@ export function WorkPanel() {
             <ProjectImagesField base="workProjects" index={i} />
             <TextArea path={["workProjects", i, "summary"]} label="Summary" rows={3} />
             <StringList path={["workProjects", i, "stack"]} label="Tech" addLabel="Add tech" />
-          </>
+          </ProjectTabs>
         )}
       </ObjectList>
     </Panel>

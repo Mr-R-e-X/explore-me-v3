@@ -2,7 +2,9 @@ import "server-only";
 import { ObjectId } from "mongodb";
 import { collections } from "@/lib/db/mongo";
 import { defaultContent } from "./defaults";
+import { withOverview } from "./jobs";
 import { siteContentSchema, type SiteContent } from "./schema";
+import { withStories } from "./stories";
 
 export const MAX_REVISIONS = 50;
 
@@ -31,9 +33,10 @@ export async function getAdminState(): Promise<AdminState> {
 
   const source = draft ?? published;
   const parsed = source ? siteContentSchema.safeParse(source.data) : null;
+  const content = withStories(parsed?.success ? parsed.data : defaultContent);
 
   return {
-    content: parsed?.success ? parsed.data : defaultContent,
+    content: { ...content, experience: content.experience.map(withOverview) },
     hasDraft: Boolean(draft),
     publishedVersion: published?.version ?? 0,
     publishedAt: published?.updatedAt.toISOString() ?? null,

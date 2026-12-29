@@ -4,7 +4,7 @@ import { ChevronDown, Copy, Plus, Trash2 } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { themeColorPresets } from "@/lib/content/schema";
 import { useConfirm } from "./AlertDialog";
-import { newId, useField, type Path } from "./editor-context";
+import { newId, useField, useHasError, type Path } from "./editor-context";
 import { SortableList } from "./Sortable";
 
 const inputClass =
@@ -197,7 +197,7 @@ export function StringList({
   };
 
   return (
-    <fieldset className="space-y-2">
+    <fieldset className="min-w-0 space-y-2">
       <legend className="mb-1.5 text-xs font-medium tracking-wide text-muted">{label}</legend>
       <SortableList
         items={rows}
@@ -270,11 +270,20 @@ function ListRowField({
   );
 }
 
+type AddOption<T> = { label: string; hint: string; create: () => T };
+
+function NeedsFixing({ path }: { path: Path }) {
+  return useHasError(path) ? (
+    <span className="shrink-0 text-xs font-normal text-red-600 dark:text-red-400">Needs fixing</span>
+  ) : null;
+}
+
 /** Sortable, collapsible list of objects that each carry an `id`. */
 export function ObjectList<T extends { id: string }>({
   path,
   label,
   itemTitle,
+  itemNote,
   create,
   children,
   addLabel = "Add item",
@@ -282,13 +291,22 @@ export function ObjectList<T extends { id: string }>({
   path: Path;
   label: string;
   itemTitle: (item: T) => string;
-  create: () => T;
+  /** Shown beside the title, e.g. what kind of item it is. */
+  itemNote?: (item: T) => string;
+  /** One way to make an item, or several to choose from. */
+  create: (() => T) | AddOption<T>[];
   children: (index: number) => ReactNode;
   addLabel?: string;
 }) {
   const confirm = useConfirm();
-  const { value = [], onChange } = useField<T[]>(path);
+  const { value = [], onChange, error } = useField<T[]>(path);
   const [open, setOpen] = useState<string | null>(null);
+
+  function add(make: () => T) {
+    const item = make();
+    onChange([...value, item]);
+    setOpen(item.id);
+  }
 
   return (
     <div className="space-y-3">
@@ -306,9 +324,11 @@ export function ObjectList<T extends { id: string }>({
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpen(isOpen ? null : item.id)}
-                  className="flex min-h-9 flex-1 items-center justify-between gap-2 rounded px-2 text-left text-sm font-medium hover:bg-accent-soft/60"
+                  className="flex min-h-9 min-w-0 flex-1 items-center justify-between gap-2 rounded px-2 text-left text-sm font-medium hover:bg-accent-soft/60"
                 >
-                  <span className="truncate">{itemTitle(item) || `Untitled ${label.toLowerCase()}`}</span>
+                  <span className="min-w-0 flex-1 truncate">{itemTitle(item) || `Untitled ${label.toLowerCase()}`}</span>
+                  <NeedsFixing path={[...path, i]} />
+                  {itemNote && <span className="shrink-0 text-xs font-normal text-muted">{itemNote(item)}</span>}
                   <ChevronDown
                     className={`size-4 shrink-0 text-muted transition-transform ${isOpen ? "rotate-180" : ""}`}
                     aria-hidden="true"
@@ -349,17 +369,35 @@ export function ObjectList<T extends { id: string }>({
           );
         }}
       />
-      <button
-        type="button"
-        onClick={() => {
-          const item = create();
-          onChange([...value, item]);
-          setOpen(item.id);
-        }}
-        className="inline-flex items-center gap-1.5 rounded-md border border-dashed border-line-strong px-3 py-2 text-sm font-medium text-accent-ink hover:border-accent hover:bg-accent-soft"
-      >
-        <Plus className="size-4" aria-hidden="true" /> {addLabel}
-      </button>
+      {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
+      {typeof create === "function" ? (
+        <button
+          type="button"
+          onClick={() => add(create)}
+          className="inline-flex items-center gap-1.5 rounded-md border border-dashed border-line-strong px-3 py-2 text-sm font-medium text-accent-ink hover:border-accent hover:bg-accent-soft"
+        >
+          <Plus className="size-4" aria-hidden="true" /> {addLabel}
+        </button>
+      ) : (
+        <fieldset className="min-w-0">
+          <legend className="mb-2 text-xs font-medium tracking-wide text-muted">{addLabel}</legend>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {create.map((option) => (
+              <button
+                key={option.label}
+                type="button"
+                onClick={() => add(option.create)}
+                className="rounded-md border border-dashed border-line-strong px-3 py-2 text-left hover:border-accent hover:bg-accent-soft"
+              >
+                <span className="flex items-center gap-1.5 text-sm font-medium text-accent-ink">
+                  <Plus className="size-4" aria-hidden="true" /> {option.label}
+                </span>
+                <span className="mt-0.5 block text-xs text-muted">{option.hint}</span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
     </div>
   );
 }

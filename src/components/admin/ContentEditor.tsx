@@ -219,7 +219,7 @@ function ContentEditorApp({ initial }: { initial: AdminState }) {
           )}
         </header>
 
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 md:grid-cols-[13rem_1fr]">
+        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-8 px-4 py-8 md:grid-cols-[13rem_minmax(0,1fr)]">
           <nav aria-label="Content sections" className="md:sticky md:top-28 md:self-start">
             <ul className="flex gap-1 overflow-x-auto md:flex-col">
               {sections.map((s) => (

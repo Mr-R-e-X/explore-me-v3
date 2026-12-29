@@ -56,6 +56,13 @@ export function useField<T>(path: Path) {
   };
 }
 
+/** Whether anything at or below a path failed validation, leaving out one branch if given. */
+export function useHasError(path: Path, except?: Path) {
+  const { errors } = useEditor();
+  const under = (key: string, p: Path) => key === pathKey(p) || key.startsWith(`${pathKey(p)}.`);
+  return Object.keys(errors).some((key) => under(key, path) && !(except && under(key, except)));
+}
+
 export function newId(prefix = "item") {
   return `${prefix}-${Math.random().toString(36).slice(2, 8)}`;
 }
