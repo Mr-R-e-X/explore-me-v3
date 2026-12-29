@@ -1,78 +1,10 @@
-import { Award, ArrowUpRight } from "lucide-react";
-import { cloudinaryImageLoader, isCloudinaryUrl } from "@/lib/content/helpers";
-import type { Project, ProjectImage, SiteContent, WorkProject } from "@/lib/content/schema";
+import { ArrowRight, ArrowUpRight, Award } from "lucide-react";
+import Link from "next/link";
 import { HorizontalScroller } from "@/components/ui/HorizontalScroller";
 import { ProjectMarquee } from "@/components/ui/ProjectMarquee";
-import type { SlideImage } from "@/components/ui/ProjectSlider";
-import { designFrames, designSlides } from "@/lib/content/design-slides";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { Tags } from "@/components/ui/Tags";
-
-const SLIDE_WIDTHS = [480, 640, 960, 1280];
-
-// Resolve CDN URLs on the server (loader functions can't cross into the client component).
-function toSlides(images: ProjectImage[]): SlideImage[] {
-  return images.map(({ id, url, alt, caption, tag }) => {
-    if (!isCloudinaryUrl(url)) return { id, src: url, alt, caption, tag };
-    const at = (width: number) => cloudinaryImageLoader({ src: url, width, crop: "limit" });
-    return {
-      id,
-      alt,
-      caption,
-      tag,
-      src: at(1280),
-      srcSet: SLIDE_WIDTHS.map((w) => `${at(w)} ${w}w`).join(", "),
-    };
-  });
-}
-
-/** One card's worth of data, whichever list (featured or production work) it came from. */
-type Card = {
-  id: string;
-  title: string;
-  kicker: string;
-  badge?: string;
-  summary: string;
-  points: string[];
-  stack: string[];
-  links: { id: string; label: string; href: string }[];
-  slides: SlideImage[];
-  frameClassName?: string;
-};
-
-/** Uploaded screenshots win; otherwise fall back to screens bundled with the site. */
-function slidesFor(id: string, images: ProjectImage[]) {
-  return images.length > 0
-    ? { slides: toSlides(images), frameClassName: undefined }
-    : { slides: designSlides[id] ?? [], frameClassName: designFrames[id] };
-}
-
-function fromProject(p: Project): Card {
-  return {
-    id: p.id,
-    title: p.title,
-    kicker: p.kicker,
-    badge: p.badge,
-    summary: p.summary,
-    points: p.points,
-    stack: p.stack,
-    links: p.links ?? [],
-    ...slidesFor(p.id, p.images),
-  };
-}
-
-function fromWork(w: WorkProject): Card {
-  return {
-    id: w.id,
-    title: w.title,
-    kicker: w.kicker,
-    summary: w.summary,
-    points: [],
-    stack: w.stack,
-    links: w.href ? [{ id: `${w.id}-site`, label: "Visit site", href: w.href }] : [],
-    ...slidesFor(w.id, w.images),
-  };
-}
+import { projectPath, projectViews, screenshotNote } from "@/lib/content/project-view";
+import type { Project, SiteContent, WorkProject } from "@/lib/content/schema";
 
 type Props = {
   sections: SiteContent["sections"];
@@ -81,7 +13,7 @@ type Props = {
 };
 
 export function Projects({ sections, projects, workProjects }: Props) {
-  const cards = [...projects.map(fromProject), ...workProjects.map(fromWork)];
+  const cards = projectViews({ projects, workProjects });
 
   return (
     <section id="projects" aria-labelledby="projects-title" className="reveal">
@@ -92,58 +24,63 @@ export function Projects({ sections, projects, workProjects }: Props) {
         {cards.map((c, i) => (
           <article key={c.id} className="bp-frame flex flex-col">
             {c.slides.length > 0 && (
-              <div className="border-b border-dashed border-line p-5 sm:p-7 lg:py-5">
-                <p className="label mb-3">
-                  Fig. 03{String.fromCharCode(97 + i)} — {c.title}
+              // Translucent, so the frame's corner ticks underneath still show.
+              <div className="border-b border-dashed border-line bg-accent/10 p-5 sm:p-7 lg:py-5">
+                <p className="label mb-3 flex justify-between gap-4">
+                  <span>
+                    Fig. 03{String.fromCharCode(97 + i)} · {c.title}
+                  </span>
+                  <span className="shrink-0">{screenshotNote(c)?.label}</span>
                 </p>
-                <ProjectMarquee title={c.title} images={c.slides} frameClassName={c.frameClassName} />
+                {/* The title is the link for keyboards and screen readers; this one is for the mouse. */}
+                <Link href={projectPath(c)} tabIndex={-1} aria-hidden="true" draggable={false} className="block">
+                  <ProjectMarquee title={c.title} images={c.slides} frameClassName={c.frameClassName} />
+                </Link>
               </div>
             )}
             <div className="flex flex-1 flex-col p-5 sm:p-7 lg:py-5">
-              <p className="label">
-                Project {String(i + 1).padStart(2, "0")} · {c.kicker}
-              </p>
-              <h3 className="mt-2 text-2xl font-semibold tracking-tight">{c.title}</h3>
-              {c.badge && (
-                <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-accent/40 px-3 py-1 font-mono text-xs text-accent-ink">
-                  <Award className="size-3.5" aria-hidden="true" />
-                  {c.badge}
-                </p>
-              )}
-              <p className="mt-4 leading-relaxed text-muted">{c.summary}</p>
-              {c.points.length > 0 && (
-                /* Pinned desktop row: a card with screenshots is too tall to fit one screen with
-                   the bullets too, so the slide captions carry the features there. */
-                <ul className={`mt-4 space-y-2 text-sm ${c.slides.length > 0 ? "group-data-[pinned]/hs:hidden" : ""}`}>
-                  {c.points.map((pt) => (
-                    <li key={pt} className="relative pl-6 leading-relaxed text-muted">
-                      <span aria-hidden="true" className="absolute left-0 text-accent">▹</span>
-                      {pt}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {/* Cards in a row share one height: the stack and links sit on the bottom edge. */}
-              <div className="mt-auto pt-5">
-                <Tags items={c.stack} label={`${c.title} tech stack`} />
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h3 className="text-xl font-semibold tracking-tight">
+                  <Link href={projectPath(c)} prefetch draggable={false} className="transition-colors hover:text-accent-ink">
+                    {c.title}
+                  </Link>
+                </h3>
+                {c.badge && (
+                  <p className="inline-flex items-center gap-1.5 text-[13px] text-accent-ink">
+                    <Award className="size-3.5" aria-hidden="true" />
+                    {c.badge}
+                  </p>
+                )}
               </div>
-              {c.links.length > 0 && (
-                <div className="mt-5 flex flex-wrap gap-4">
-                  {c.links.map((l) => (
-                    <a
-                      key={l.id}
-                      href={l.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center gap-1 font-mono text-sm text-accent-ink underline-offset-4 hover:underline"
-                    >
-                      {l.label}
-                      <ArrowUpRight className="size-4" aria-hidden="true" />
-                      <span className="sr-only">(opens in a new tab)</span>
-                    </a>
-                  ))}
-                </div>
-              )}
+              <p className="mt-1 text-sm text-muted">{c.kicker}</p>
+              {/* The project page tells the rest. Without screenshots, the summary fills the card. */}
+              {c.slides.length === 0 && <p className="mt-4 leading-relaxed text-muted">{c.summary}</p>}
+              {/* Cards in a row share one height: the links sit on the bottom edge. */}
+              <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
+                {c.links.map((l) => (
+                  <a
+                    key={l.id}
+                    href={l.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    draggable={false}
+                    className="inline-flex min-h-11 items-center gap-1 text-sm text-muted transition-colors hover:text-ink sm:min-h-9"
+                  >
+                    {l.label}
+                    <ArrowUpRight className="size-4" aria-hidden="true" />
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                ))}
+                <Link
+                  href={projectPath(c)}
+                  draggable={false}
+                  className="ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent px-4 text-sm font-medium text-on-accent transition-opacity hover:opacity-90 sm:min-h-9"
+                >
+                  {c.story.sections.length > 0 ? "Read the story" : "View project"}
+                  <span className="sr-only">: {c.title}</span>
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </article>
         ))}

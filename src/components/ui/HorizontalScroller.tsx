@@ -31,6 +31,9 @@ type Props = {
   children: ReactNode;
 };
 
+/** Sections slide up by this much as they enter (`.reveal`), which moves a link's target by as much. */
+const REVEAL_SHIFT = 24;
+
 /** Desktop with enough height and motion allowed: pin + scroll sideways. Otherwise: swipe row. */
 const PINNED_QUERY =
   "(min-width: 1024px) and (min-height: 760px) and (prefers-reduced-motion: no-preference)";
@@ -87,6 +90,10 @@ function PinnedRow({ label, heading, items, onTooTall }: RowProps & { onTooTall:
   });
   const trackRef = useRef<HTMLDivElement>(null);
   const [distance, setDistance] = useState(0);
+  // The panel is only as tall as its content and sticks centred on the screen, so the page keeps
+  // its usual gap above and below the row.
+  const [pin, setPin] = useState({ top: 0, height: 0 });
+  const pinTopRef = useRef(0);
   const [active, setActive] = useState(0);
   const count = items.length;
 
@@ -95,12 +102,21 @@ function PinnedRow({ label, heading, items, onTooTall }: RowProps & { onTooTall:
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
+    const panel = panelRef.current;
+    // Links to the section land where the row starts to move, not partway through it.
+    const section = track.closest("section");
     const measure = () => {
-      // If the panel content can't fit one screen, pinning would cut cards off: fall back.
-      const panel = panelRef.current;
-      if (panel && panel.scrollHeight > window.innerHeight + 1) {
-        onTooTallRef.current();
-        return;
+      if (panel) {
+        const height = panel.offsetHeight;
+        // If the panel can't fit one screen with a little room, pinning would cut cards off: fall back.
+        if (height + 48 > window.innerHeight) {
+          onTooTallRef.current();
+          return;
+        }
+        const top = Math.round((window.innerHeight - height) / 2);
+        pinTopRef.current = top;
+        setPin((p) => (p.top === top && p.height === height ? p : { top, height }));
+        if (section) section.style.scrollMarginTop = `${top + REVEAL_SHIFT}px`;
       }
       const d = Math.max(0, track.scrollWidth - track.clientWidth);
       setDistance(d);
@@ -109,11 +125,20 @@ function PinnedRow({ label, heading, items, onTooTall }: RowProps & { onTooTall:
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(track);
+    if (panel) ro.observe(panel);
     Array.from(track.children).forEach((c) => ro.observe(c));
-    return () => ro.disconnect();
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+      if (section) section.style.scrollMarginTop = "";
+    };
   }, [dist, count]);
 
-  const { scrollYProgress } = useScroll({ target: outerRef, offset: ["start start", "end end"] });
+  const { scrollYProgress } = useScroll({
+    target: outerRef,
+    offset: [`start ${pin.top}px`, `end ${pin.top + pin.height}px`],
+  });
   const rawX = useTransform([scrollYProgress, dist], ([p, d]: number[]) => -p * d);
   const x = useSpring(rawX, { stiffness: 500, damping: 50, mass: 0.3 });
 
@@ -129,7 +154,8 @@ function PinnedRow({ label, heading, items, onTooTall }: RowProps & { onTooTall:
     const outer = outerRef.current;
     if (!panel || !track || !outer) return;
 
-    const outerTop = () => outer.getBoundingClientRect().top + window.scrollY;
+    // Page position at which the row starts to move.
+    const outerTop = () => outer.getBoundingClientRect().top + window.scrollY - pinTopRef.current;
     let snapTimer: ReturnType<typeof setTimeout> | undefined;
 
     // Settle on the nearest card after a swipe/drag (vertical scrolling stays free).
@@ -247,18 +273,19 @@ function PinnedRow({ label, heading, items, onTooTall }: RowProps & { onTooTall:
     const card = target.closest<HTMLElement>("[data-card]");
     if (!outer || !card) return;
     const i = Number(card.dataset.card);
-    const top = outer.getBoundingClientRect().top + window.scrollY + (i / (count - 1)) * distance;
+    const top = outer.getBoundingClientRect().top + window.scrollY - pin.top + (i / (count - 1)) * distance;
     window.scrollTo({ top, behavior: "smooth" });
   }
 
   return (
-    <div ref={outerRef} style={{ height: `calc(${distance}px + 100vh)` }}>
+    <div ref={outerRef} style={{ height: pin.height ? distance + pin.height : undefined }}>
       <div
         ref={panelRef}
         role="region"
         aria-label={label}
         data-pinned=""
-        className="group/hs sticky top-0 flex h-screen flex-col justify-center overflow-x-clip py-6"
+        style={{ top: pin.top }}
+        className="group/hs sticky flex flex-col overflow-x-clip"
       >
         {heading}
         <motion.div

@@ -7,7 +7,7 @@ type Props = { contact: SiteContent["contact"]; profile: SiteContent["profile"] 
 
 export function Contact({ contact, profile }: Props) {
   return (
-    <section id="contact" aria-labelledby="contact-title" className="reveal flex min-h-[60vh] flex-col justify-center">
+    <section id="contact" aria-labelledby="contact-title" className="reveal">
       <div className="bp-frame px-6 py-20 text-center sm:px-12 sm:py-24">
         <p className="label">
           <span className="text-accent-ink">05.</span> {contact.kicker}

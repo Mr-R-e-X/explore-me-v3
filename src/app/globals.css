@@ -118,6 +118,11 @@ section[id] {
   scroll-margin-top: 5rem;
 }
 
+/* Allow for the 24px entrance slide, or links land that much too far down. */
+section[id].reveal {
+  scroll-margin-top: calc(5rem + 24px);
+}
+
 /* ---------- Blueprint utilities ---------- */
 .label {
   font-family: var(--font-mono);
