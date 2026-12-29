@@ -7,6 +7,7 @@ import {
 } from "@/lib/content/helpers";
 import type { SiteContent } from "@/lib/content/schema";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { ToolMark } from "@/components/ui/ToolIcon";
 
 type Props = {
   title: string;
@@ -58,7 +59,7 @@ export function About({ title, about, profile }: Props) {
               />
             )}
           </div>
-          <figcaption className="label mt-3 text-center">Fig. 01a — The engineer</figcaption>
+          <figcaption className="label mt-3 text-center">Fig. 01a · The engineer</figcaption>
         </figure>
 
         {about.paragraphs.map((para, i) => (
@@ -77,10 +78,10 @@ export function About({ title, about, profile }: Props) {
         {about.recentTech.length > 0 && (
           <>
             <p className="mb-4 pt-2 text-sm text-ink">{about.recentTitle}</p>
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-2 font-mono text-sm sm:grid-cols-3">
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-3 font-mono text-sm sm:grid-cols-3">
               {about.recentTech.map((t) => (
-                <li key={t} className="flex items-center gap-2">
-                  <span aria-hidden="true" className="text-accent">▹</span>
+                <li key={t} className="flex items-center gap-2.5">
+                  <ToolMark name={t} />
                   {t}
                 </li>
               ))}

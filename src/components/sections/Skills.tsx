@@ -1,5 +1,6 @@
 import type { SkillGroup } from "@/lib/content/schema";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { ToolMark } from "@/components/ui/ToolIcon";
 
 export function Skills({ title, groups }: { title: string; groups: SkillGroup[] }) {
   return (
@@ -17,9 +18,10 @@ export function Skills({ title, groups }: { title: string; groups: SkillGroup[] 
               <span>{g.label}</span>
               <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
             </h3>
-            <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
+            <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-3">
               {g.items.map((s) => (
-                <li key={s} className="text-[15px]">
+                <li key={s} className="flex items-center gap-2 text-[15px]">
+                  <ToolMark name={s} />
                   {s}
                 </li>
               ))}
