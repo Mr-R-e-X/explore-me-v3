@@ -162,6 +162,23 @@ export const defaultContent: SiteContent = {
       links: [{ id: "codelift-live", label: "Visit Code Lift", href: "https://codelift.prodioslabs.in/" }],
     },
     {
+      id: "rolescout",
+      title: "RoleScout",
+      kicker: "AI job search assistant",
+      badge: "",
+      summary:
+        "An invite-only app that looks for jobs on your schedule, scores each one against your profile, and drafts a CV, cover letter and email for the best matches. Every step an agent takes is saved, so you can see how it decided.",
+      points: [
+        "Ten single-purpose agents for finding, ranking, drafting and reviewing, with a choice of model for each step.",
+        "Durable workflows on PostgreSQL that pick up where they stopped after a restart.",
+        "Code checks every CV against the profile, so an invented job or degree doesn’t reach the PDF.",
+        "Job postings are treated as untrusted text: hidden content is removed and instruction-like lines are flagged.",
+      ],
+      stack: ["Bun", "Hono", "React 19", "TanStack", "PostgreSQL", "pgvector", "Drizzle", "Playwright"],
+      images: [],
+      links: [{ id: "rolescout-live", label: "Visit RoleScout", href: "https://rolescout.exploresouvik.in/" }],
+    },
+    {
       id: "futuristic-pc",
       title: "Futuristic PC",
       kicker: "E-commerce platform · freelance",

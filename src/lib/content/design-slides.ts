@@ -58,6 +58,17 @@ export const designSlides: Record<string, SlideImage[]> = {
     ["Analysis pipeline", "analysis"],
     ["All analyses", "analysis"],
   ], { theme: "dark", both: true }),
+  // Captured from a separate local copy filled with an invented candidate, companies and emails.
+  rolescout: bundle("rolescout", "RoleScout", [
+    ["Today’s best matches", "dashboard"],
+    ["Ranked jobs", "jobs"],
+    ["The daily workflow", "schedule"],
+    ["Tailored CV", "drafts"],
+    ["Application email", "drafts"],
+    ["Assistant", "assistant"],
+    ["Application tracker", "tracker"],
+    ["Companies", "companies"],
+  ], { theme: "light", both: true }),
   tealfeed: bundle("tealfeed", "Tealfeed home page", [
     ["Growth for appointment-led businesses", "hero"],
     ["Personalised booking page", "booking"],

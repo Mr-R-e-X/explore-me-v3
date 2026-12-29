@@ -4,6 +4,7 @@ import { codelift } from "./codelift";
 import { edviron } from "./edviron";
 import { futuristicPc } from "./futuristic-pc";
 import { mosje } from "./mosje";
+import { rolescout } from "./rolescout";
 import { tealfeed } from "./tealfeed";
 import { ucc } from "./ucc";
 
@@ -14,6 +15,7 @@ import { ucc } from "./ucc";
 const stories: Record<string, Story> = {
   chatforge,
   codelift,
+  rolescout,
   "futuristic-pc": futuristicPc,
   ucc,
   // Edviron's card was added in the admin, so it has a generated id.
