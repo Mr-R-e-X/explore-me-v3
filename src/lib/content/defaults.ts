@@ -3,9 +3,9 @@ import type { SiteContent } from "./schema";
 // Seed content and fallback when MongoDB is empty or not configured.
 export const defaultContent: SiteContent = {
   seo: {
-    title: "Souvik Hazra — Software Engineer",
+    title: "Souvik Hazra, Software Engineer",
     description:
-      "Souvik Hazra is a Software Engineer working with TypeScript, Node.js, NestJS, Next.js, PostgreSQL and MongoDB — building payment systems, SaaS platforms, and AI/LLM applications with RAG and agentic workflows.",
+      "Souvik Hazra is a software engineer who builds payment systems, SaaS platforms and AI applications with RAG and agents, using TypeScript, Node.js, NestJS, Next.js, PostgreSQL and MongoDB.",
     keywords: [
       "Souvik Hazra",
       "Software Engineer",
@@ -33,7 +33,7 @@ export const defaultContent: SiteContent = {
     role: "Software Engineer",
     headline: "Backend, platforms & AI.",
     pitch:
-      "I build production systems end to end — from API design and data modeling to security, deployment, and observability. Lately: payments, government-scale SaaS, and LLM apps with RAG and agents.",
+      "I build production systems, from API design and data modeling through to security, deployment and observability. Lately that has meant payments, government software, and LLM apps with RAG and agents.",
     location: "Dehradun, Uttarakhand, India",
     careerStart: "2024-01-01",
     email: "souvikhazra151@gmail.com",
@@ -59,9 +59,9 @@ export const defaultContent: SiteContent = {
   },
   about: {
     paragraphs: [
-      "Hi, I'm Souvik — a software engineer who likes owning a feature from the whiteboard to the pager. I started out teaching full-stack development at **Coding Ninjas**, where explaining other people's bugs turned out to be the best way to learn systems deeply.",
-      "Since then I've built payment rails processing tens of thousands of transactions a month at **Edviron**, government-scale citizen workflows at **Prodios Labs**, and a production e-commerce platform as a freelancer — schema, APIs, security, deployment and observability included.",
-      "These days I'm most excited about LLM applications that actually ship: retrieval, tool-calling agents, and the boring infrastructure that makes them reliable.",
+      "Hi, I'm Souvik, a software engineer who likes owning a feature from the whiteboard to the pager. I started out teaching full-stack development at **Coding Ninjas**, and explaining other people's bugs turned out to be the best way to learn how systems work.",
+      "Since then I've worked on payment services at **Edviron**, in a system that processes tens of thousands of transactions a month, and on a state government platform at **Prodios Labs**. As a freelancer I also built an online store, including its schema, APIs, security, deployment and monitoring.",
+      "These days I'm most excited about LLM applications that make it to production. That means retrieval, tool-calling agents, and the boring infrastructure that keeps them reliable.",
     ],
     recentTitle: "A few technologies I've been working with lately:",
     recentTech: ["TypeScript", "NestJS", "Hono", "Next.js", "PostgreSQL", "Redis", "Docker", "Pi"],
@@ -72,13 +72,13 @@ export const defaultContent: SiteContent = {
       company: "Prodios Labs",
       url: "https://prodioslabs.com",
       role: "Software Developer",
-      period: "May 2025 — Present",
+      period: "May 2025 to Present",
       note: "",
       points: [
-        "Own UCC workflows across citizen, officer, and Super Admin journeys — making feature and workflow decisions, designing APIs, and shipping Offline Forms, clarification, document verification, and admin controls to production.",
+        "Work on UCC across the citizen, officer and Super Admin sides: designing APIs and shipping offline forms, clarifications, document verification and admin controls to production.",
         "Built the UCC Offline Form workflow with AES-GCM encryption for sensitive identifiers and DigiLocker integration for document verification.",
         "Redesigned the clarification workflow for officers and citizens, fixing workflow issues and making status changes easier to understand.",
-        "Built Mosje, an internal data analytics tool — API design, data aggregation, visualizations, and the Super Admin workflow from day one.",
+        "Built the overall dashboard, two scheme dashboards and the Super Admin user area in Mosje, an internal analytics tool.",
         "Shipped Tealfeed features: booking cutoffs for personal and group events, auto-notifications for recurring-event extensions, and admin-side offline payment marking.",
       ],
       stack: ["TypeScript", "NestJS", "Node.js", "React", "PostgreSQL", "MongoDB", "Redis"],
@@ -88,10 +88,10 @@ export const defaultContent: SiteContent = {
       company: "Futuristic PC",
       url: "https://futuristicpc.in",
       role: "Freelance Software Developer",
-      period: "Feb 2026 — Present",
+      period: "Feb 2026 to Present",
       note: "",
       points: [
-        "Designed the database schema and backend API for a live e-commerce platform — products, orders, payments, accounts, and admin operations.",
+        "Designed the database schema and backend API for a live online store, covering products, orders, payments, accounts and admin operations.",
         "Built the PC Builder end to end with real-time component compatibility checks and live price tracking across 500+ components.",
         "Built authentication with public and private routes, an admin panel, product browsing with category, brand and spec filters, and the full checkout and order lifecycle.",
         "Deploy and run it in production with Docker on a KVM VPS, Grafana, Alloy and Loki for observability, and GitHub Actions CI/CD for lint, type-check, build and deploy.",
@@ -103,11 +103,11 @@ export const defaultContent: SiteContent = {
       company: "Edviron",
       url: "https://www.edviron.com/",
       role: "Software Developer Intern",
-      period: "Jan 2025 — Apr 2025",
+      period: "Jan 2025 to Apr 2025",
       note: "",
       points: [
-        "Built unified payment microservices integrating Razorpay, Cashfree, Easebuzz, PayU and HDFC — part of a system processing 60,000+ transactions a month worth ₹25–30 Cr.",
-        "Implemented fault-tolerant patterns — idempotency, SQS-based async queues, exponential backoff — supporting 99.9% uptime, p95 latency under 300 ms, and payment confirmation under 2 s.",
+        "Built payment microservices integrating Razorpay, Cashfree, Easebuzz, PayU and HDFC, in a system processing 60,000+ transactions a month worth ₹25–30 Cr.",
+        "Made payments fault tolerant with idempotency, SQS queues and exponential backoff, supporting 99.9% uptime, p95 latency under 300 ms, and payment confirmation under 2 s.",
         "Raised unit test coverage from 0.5% to 80% with Jest, cutting production incidents by 30%.",
       ],
       stack: ["TypeScript", "NestJS", "GraphQL", "MongoDB", "AWS SQS", "Jest"],
@@ -117,7 +117,7 @@ export const defaultContent: SiteContent = {
       company: "Coding Ninjas",
       url: "https://www.codingninjas.com",
       role: "Fullstack Software Development TA",
-      period: "Jan 2024 — Present",
+      period: "Jan 2024 to Present",
       note: "Full-time in 2024 · part-time since Jan 2025",
       points: [
         "Resolved 4,000+ verified doubts across backend and full-stack development.",
@@ -134,10 +134,10 @@ export const defaultContent: SiteContent = {
       kicker: "AI chatbot builder",
       badge: "1st Prize · Office Hackathon 2026",
       summary:
-        "A multi-tenant platform for building AI agents with their own prompts, FAQs, documents, tools, and a branded chat widget you can drop into any site.",
+        "A multi-tenant platform for building AI agents. Each one has its own prompts, FAQs, documents and tools, and a branded chat widget you can drop into any site.",
       points: [
         "Streaming chat with agentic RAG on PostgreSQL + pgvector for document-grounded answers.",
-        "Modular tool-calling layer on the Vercel AI SDK, so agents can take external actions.",
+        "Usage tracking for every model call behind a reply, with tokens and cost by day, model and step.",
         "Embeddable widget via a tiny loader script and an isolated iframe.",
       ],
       stack: ["Next.js", "Vercel AI SDK", "PostgreSQL", "pgvector", "RAG"],
@@ -150,9 +150,9 @@ export const defaultContent: SiteContent = {
       kicker: "AI codebase security analysis · Prodios Labs",
       badge: "",
       summary:
-        "A workspace platform that maps a codebase and audits it for security. Import a GitHub repository or upload a zip, and it charts the architecture, auth, data flows and database, runs static scans, then has an AI agent review the code like an attacker.",
+        "A platform that maps a codebase and audits it for security. You import a GitHub repository or upload a zip, and it charts the architecture, auth, data flows and database. It then runs static scans and has an AI agent review the code like an attacker.",
       points: [
-        "Analysis pipeline on durable workflows: a sandboxed checkout, Trivy and a custom Bun prescanner in parallel, then a deep-scan AI agent whose findings are kept even when a run is stopped early.",
+        "Analysis pipeline on durable workflows: a sandboxed checkout, two static scans in parallel, then a deep-scan AI agent whose findings are kept even when a run is stopped early.",
         "Codebase map with architecture, auth and access, sequence-style data flows and database views, plus findings trends and exportable PDF security reports.",
         "Multi-tenant workspaces on Better Auth (email, magic link, Google) with member invites, and a GitHub App that re-syncs imported repositories on every push.",
         "Typed end to end: Hono on Bun with Drizzle and PostgreSQL, and a React 19 + TanStack client calling it through Hono's typed RPC client.",
@@ -184,7 +184,7 @@ export const defaultContent: SiteContent = {
       kicker: "E-commerce platform · freelance",
       badge: "",
       summary:
-        "A live e-commerce store for PC parts and custom builds that I built and run end to end: database, backend, storefront, admin panel, and production infrastructure.",
+        "A live online store for PC parts and custom builds. I wrote most of the code, from the database and API to the PC Builder and admin panel, and I run it in production.",
       points: [
         "Designed the schema and APIs for products, orders, payments, user accounts, and admin operations, with auth split into public and private routes.",
         "Storefront with category, brand and spec filters, plus the full checkout, payment and order lifecycle, with notifications for order and account updates.",
@@ -202,7 +202,7 @@ export const defaultContent: SiteContent = {
       title: "UCC Uttarakhand",
       kicker: "Government of Uttarakhand",
       summary:
-        "The state's Uniform Civil Code portal for marriage, live-in and will registrations. I own citizen, officer and Super Admin workflows: Offline Forms with AES-GCM encryption, DigiLocker verification, and the clarification flow.",
+        "The state's Uniform Civil Code portal for marriage, live-in and will registrations. I work on the citizen, officer and Super Admin sides, including offline applications with encrypted ID numbers, DigiLocker verification and clarifications.",
       stack: ["TypeScript", "NestJS", "DigiLocker", "AES-GCM"],
       href: "https://ucc.uk.gov.in",
       images: [],
@@ -222,7 +222,7 @@ export const defaultContent: SiteContent = {
       title: "Mosje",
       kicker: "Internal analytics tool",
       summary:
-        "An internal data analytics tool I built from scratch, covering API design, data aggregation, visualizations, and the Super Admin workflow.",
+        "An internal analytics tool for nine social welfare schemes. I built three of its areas from the database to the screen, including the overall dashboard, and worked on several others.",
       stack: ["TypeScript", "Aggregations", "Dashboards"],
       href: "",
       images: [],
@@ -243,7 +243,7 @@ export const defaultContent: SiteContent = {
   contact: {
     kicker: "What’s next?",
     title: "Let’s build something.",
-    body: "I'm open to full-time roles and interesting freelance work — backend, platform, or AI-heavy. My inbox is always open, whether it's an opportunity or just a hello.",
+    body: "I'm open to full-time roles and freelance work in backend, platform or AI. Write to me about a job or a project, or just to say hello.",
   },
   footer: { text: "Designed & built by Souvik Hazra." },
 };
