@@ -18,6 +18,10 @@ export const jobSchema = z.object({
   role: required(120),
   period: required(60),
   note: text(160),
+  /** One or two sentences. When set, it replaces the points on the site. */
+  summary: text(300).optional(),
+  /** Projects done in this job, linked to their pages in this order. */
+  projectIds: z.array(required(60)).max(12).optional(),
   points: list(12),
   stack: list(20),
 });

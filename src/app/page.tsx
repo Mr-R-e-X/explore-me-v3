@@ -12,6 +12,7 @@ import { Projects } from "@/components/sections/Projects";
 import { Skills } from "@/components/sections/Skills";
 import { getContent } from "@/lib/content/get-content";
 import { resumeUrl } from "@/lib/content/helpers";
+import { projectViews } from "@/lib/content/project-view";
 
 export const ensureStatic = "navigation";
 
@@ -30,7 +31,11 @@ export default async function Home() {
           <Intro profile={c.profile} years={years} current={c.experience[0]} />
           <main id="content" tabIndex={-1} className="space-y-28 pb-8 pt-16 outline-none lg:py-20">
             <About title={c.sections.about} about={c.about} profile={c.profile} />
-            <Experience title={c.sections.experience} jobs={c.experience} />
+            <Experience
+              title={c.sections.experience}
+              jobs={c.experience}
+              projects={projectViews(c)}
+            />
             <Projects sections={c.sections} projects={c.projects} workProjects={c.workProjects} />
             <Skills title={c.sections.skills} groups={c.skills} />
             <Contact contact={c.contact} profile={c.profile} />
